@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Buyer Requirements</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F1EE;
+            color: #2E2E2E;
+        }
+
+        /* BUYER BACKGROUND */
+        .buyer-bg {
+            background-image: url("{{ url_for('static', filename='images/buyer-bg.png') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e8e2dc;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: #425749 !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link {
+            color: #425749 !important;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: #C23C5A !important;
+        }
+
+        .btn-primary {
+            background-color: #425749;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+        }
+
+        .btn-primary:hover {
+            background-color: #34453A;
+        }
+
+        .btn-accent {
+            background-color: #C23C5A;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+        }
+
+        .btn-accent:hover {
+            background-color: #a92f4b;
+            color: white;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            border: 1px solid #ddd2ca;
+            padding: 10px 12px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #425749;
+            box-shadow: none;
+        }
+
+        .sidebar {
+            background-color: #425749;
+            min-height: 100vh;
+            color: white;
+            padding: 24px 18px;
+        }
+
+        .sidebar a {
+            color: #f3ebe6;
+            text-decoration: none;
+            display: block;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #758B7C;
+            color: white;
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #425749;
+        }
+
+        .muted-text {
+            color: #7b756f;
+        }
+
+        .logo-img {
+            height: 38px;
+            width: auto;
+        }
+</style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+
+            <!-- SIDEBAR -->
+            <div class="col-md-2 sidebar">
+                <div class="text-center mb-4">
+                    <img src="{{ url_for('static', filename='logo.png') }}"
+                         class="img-fluid mb-2"
+                         style="max-height:100px;">
+                </div>
+
+                <a href="/buyer-dashboard">Dashboard</a>
+                <a href="/buyer-requirements-page" class="active">Add Requirement</a>
+                <a href="/buyer-my-requirements">Requirements</a>
+                <a href="/buyer-matches">Matches</a>
+                <a href="/">Logout</a>
+            </div>
+
+            <!-- MAIN CONTENT -->
+            <!-- ✅ ONLY CHANGE: added buyer-bg -->
+            <div class="col-md-10 p-4 buyer-bg">
+
+                <h3 class="section-title mb-3">Buyer Requirements</h3>
+                <p class="muted-text">Tell us what kind of property you are looking for.</p>
+
+                <div class="card p-4 mt-3">
+
+                        <form method="POST" action="/add-requirement">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Property Type</label>
+                                    <select name="property_type" class="form-select" required>
+                                        <option value="" disabled selected>Select Type</option>
+                                        <option value="residential">Residential</option>
+                                        <option value="commercial office">Commercial Office</option>
+                                        <option value="plot/land">Plot/Land</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Location</label>
+                                    <input type="text" name="location" class="form-control" placeholder="Enter location">
+                                </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Minimum Price</label>
+                                <input type="number" name="min_price" class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Maximum Price</label>
+                                <input type="number" name="max_price" class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Minimum Size (Marla)</label>
+                                <input type="text" name="min_size" class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Maximum Size (Marla)</label>
+                                <input type="text" name="max_size" class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Rooms</label>
+                                <input type="number" name="rooms" class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Furnished</label>
+                                <select name="furnished" class="form-select">
+                                    <option value="1">Yes</option>
+                                    <option value="0">No</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                Save Requirements
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+    {% include 'landlink_chatbot_widget.html' %}
+</body>
+</html>

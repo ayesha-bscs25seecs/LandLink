@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LandLink Messenger</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:Arial, sans-serif;
+  background:#f5f1ee;
+}
+
+/* APP CONTAINER */
+#ll-app{
+  display:flex;
+  flex-direction:column;
+  height:92vh;
+  margin:12px;
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid #e6ddd6;
+  background:#fff;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+/* HEADER */
+#ll-header{
+  background:#2d5a3d;
+  color:#fff;
+  padding:10px 16px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:600;
+  letter-spacing:0.3px;
+}
+
+.ll-logo{
+  font-size:15px;
+}
+.ll-logo span{color:#c9a090;}
+
+/* BODY */
+#ll-body{
+  display:flex;
+  flex:1;
+  min-height:0;
+}
+
+/* SIDEBAR */
+#ll-sidebar{
+  width:240px;
+  border-right:1px solid #e6ddd6;
+  display:flex;
+  flex-direction:column;
+  background:#fbfaf8;
+}
+
+/* LOGO AREA */
+#ll-sidebar-header{
+  padding:14px;
+  border-bottom:1px solid #eee;
+  text-align:center;
+}
+
+#ll-sidebar-header::before{
+  content:"LandLink";
+  display:block;
+  font-weight:700;
+  color:#2d5a3d;
+  margin-bottom:8px;
+  font-size:16px;
+}
+
+/* SEARCH */
+#ll-search{
+  width:100%;
+  padding:8px;
+  font-size:12px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  outline:none;
+}
+
+/* CONTACTS */
+#ll-contacts{
+  flex:1;
+  overflow-y:auto;
+}
+
+.ll-contact{
+  padding:12px;
+  cursor:pointer;
+  border-bottom:1px solid #eee;
+  font-size:13px;
+  transition:0.2s;
+}
+
+.ll-contact:hover{
+  background:#f2f7f4;
+  padding-left:16px;
+}
+
+.ll-contact.active{
+  background:#e8f1ea;
+  font-weight:600;
+}
+
+/* CHAT */
+#ll-chat{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+
+/* CHAT HEADER */
+#ll-chat-header{
+  padding:10px 14px;
+  border-bottom:1px solid #eee;
+  background:#fff;
+  display:none;
+  font-size:14px;
+}
+
+/* MESSAGES */
+#ll-messages{
+  flex:1;
+  overflow-y:auto;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  background:#f5ede6;
+}
+
+/* MESSAGE BUBBLES */
+.ll-msg{
+  max-width:65%;
+  padding:9px 12px;
+  border-radius:12px;
+  font-size:13px;
+  line-height:1.3;
+}
+
+.mine{
+  align-self:flex-end;
+  background:#2d5a3d;
+  color:#fff;
+}
+
+.theirs{
+  align-self:flex-start;
+  background:#fff;
+  border:1px solid #e2d8d0;
+}
+
+/* INPUT */
+#ll-input-bar{
+  padding:10px;
+  border-top:1px solid #eee;
+  display:none;
+  gap:8px;
+  background:#fff;
+}
+
+#ll-input{
+  flex:1;
+  padding:8px 12px;
+  border-radius:20px;
+  border:1px solid #ddd;
+  outline:none;
+  font-size:13px;
+}
+
+#ll-send{
+  padding:8px 14px;
+  border:none;
+  background:#2d5a3d;
+  color:#fff;
+  border-radius:20px;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+#ll-send:hover{
+  background:#244a32;
+}
+
+/* EMPTY STATE */
+#ll-empty{
+  flex:1;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#888;
+  font-size:14px;
+}
+
+/* SCROLLBAR */
+#ll-contacts::-webkit-scrollbar,
+#ll-messages::-webkit-scrollbar{
+  width:6px;
+}
+
+#ll-contacts::-webkit-scrollbar-thumb,
+#ll-messages::-webkit-scrollbar-thumb{
+  background:#ccc;
+  border-radius:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="ll-app">
+
+  <div id="ll-header">
+    <div class="ll-logo">Land<span>Link</span> Messenger</div>
+  </div>
+
+  <div id="ll-body">
+
+<!-- SIDEBAR -->
+<div id="ll-sidebar">
+
+  <div id="ll-sidebar-header">
+    <input id="ll-search" placeholder="Search..." oninput="filterUsers(this.value)">
+  </div>
+
+  <div id="ll-contacts">
+    {% for u in users %}
+    <div class="ll-contact" onclick="openChat({{u[0]}}, '{{u[1]}}')">
+      {{u[1]}}
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<!-- CHAT -->
+<div id="ll-chat">
+
+  <div id="ll-chat-header">
+    <strong id="chat-name"></strong>
+  </div>
+
+  <div id="ll-empty">Select a user to start chatting</div>
+
+  <div id="ll-messages"></div>
+
+  <div id="ll-input-bar">
+    <input id="ll-input" placeholder="Type message..."
+           onkeydown="if(event.key==='Enter') sendMsg()">
+    <button id="ll-send" onclick="sendMsg()">Send</button>
+  </div>
+
+</div>
+
+  </div>
+</div>
+
+<script>
+let activeUserId = null;
+let autoOpenUser = "{{ selected_user }}";
+
+/* OPEN CHAT */
+function openChat(id, name){
+  activeUserId = id;
+
+  document.getElementById('chat-name').innerText = name;
+  document.getElementById('ll-chat-header').style.display='block';
+  document.getElementById('ll-input-bar').style.display='flex';
+  document.getElementById('ll-empty').style.display='none';
+  document.getElementById('ll-messages').style.display='flex';
+
+  loadMessages(id);
+}
+
+/* LOAD MESSAGES */
+function loadMessages(userId){
+  fetch(`/get_messages/${userId}`)
+  .then(res => res.json())
+  .then(data => {
+    const box = document.getElementById('ll-messages');
+    box.innerHTML='';
+
+    data.messages.forEach(m=>{
+      let div=document.createElement('div');
+      div.className='ll-msg '+(m.from==='me'?'mine':'theirs');
+      div.innerText=m.text;
+      box.appendChild(div);
+    });
+
+    box.scrollTop = box.scrollHeight;
+  });
+}
+
+/* SEND MESSAGE */
+function sendMsg(){
+  const input=document.getElementById('ll-input');
+  const text=input.value.trim();
+
+  if(!text || !activeUserId) return;
+
+  fetch('/send_message',{
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:`receiver_id=${activeUserId}&message=${encodeURIComponent(text)}`
+  })
+  .then(()=>{
+    input.value='';
+    loadMessages(activeUserId);
+  });
+}
+
+/* SEARCH FILTER */
+function filterUsers(val){
+  val = val.toLowerCase();
+  document.querySelectorAll('.ll-contact').forEach(c=>{
+    c.style.display = c.innerText.toLowerCase().includes(val) ? 'block' : 'none';
+  });
+}
+
+window.onload = function () {
+    if (autoOpenUser) {
+        const el = document.querySelector(`[onclick*="${autoOpenUser}"]`);
+        if (el) el.click();
+    }
+};
+</script>
+
+</body>
+</html>

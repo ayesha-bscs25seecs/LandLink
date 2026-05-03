@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Agent Matches</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F1EE;
+            color: #2E2E2E;
+        }
+
+        .agent-bg {
+            background-image: url("{{ url_for('static', filename='images/agent-bg.png') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background-color: #C23C5A;
+            min-height: 100vh;
+            color: white;
+            padding: 24px 18px;
+        }
+
+        .sidebar a {
+            color: #f3ebe6;
+            text-decoration: none;
+            display: block;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #a92f4b;
+            color: white;
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #C23C5A;
+        }
+
+        .muted-text {
+            color: #d95f7b;
+        }
+
+        .table-wrap {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        .table thead th {
+            background-color: #C23C5A;
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+            padding: 12px;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(194, 60, 90, 0.06);
+        }
+
+        /* Custom button style */
+        .btn-pink-dark {
+            background-color: #a92f4b;
+            color: white;
+            border: none;
+        }
+
+        .btn-pink-dark:hover {
+            background-color: #8f2740;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <div class="col-md-2 sidebar">
+            <div class="text-center mb-4">
+                <img src="{{ url_for('static', filename='logo.png') }}"
+                     class="img-fluid mb-2"
+                     style="max-height:100px;">
+            </div>
+
+            <a href="/agent-dashboard">Dashboard</a>
+            <a href="/agent-add-property-page">Add Property</a>
+            <a href="/agent-listings">Listings</a>
+            <a href="/agent-matches" class="active">Matches</a>
+            <a href="/">Logout</a>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="col-md-10 p-4 agent-bg">
+
+            <h3 class="section-title">Matched Properties</h3>
+            <p class="muted-text">All buyer-property matches are shown below.</p>
+
+            <div class="table-wrap mt-4">
+
+                <table class="table mb-0 align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Match ID</th>
+                            <th>Buyer ID</th>
+                            <th>Property ID</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Message Buyer</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for m in matches %}
+                        <tr>
+                            <td>{{ m[0] }}</td>
+                            <td>{{ m[1] }}</td>
+                            <td>{{ m[2] }}</td>
+                            <td>{{ m[4] }}</td>
+                            <td>{{ m[5] }}</td>
+                            <td>{{ m[6] }}</td>
+                            <td>{{ m[7] }}</td>
+                            <td>
+                                <a href="{{ url_for('messenger', user_id=m[1]) }}" class="btn btn-sm btn-pink-dark">
+                                    Message Buyer
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+    {% include 'landlink_chatbot_widget.html' %}
+</body>
+</html>
